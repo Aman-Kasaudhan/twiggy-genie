@@ -1,6 +1,5 @@
 # Architecture
 
-<<<<<<< HEAD
 ```mermaid
 flowchart LR
   U[Browser UI] -->|chat| A[Genie agent]
@@ -100,7 +99,6 @@ For external MCP clients, the server validates the confirmation ID, while the cl
 
 ## Data Model
 
->>>>>>> 488a6b5 (Update Twiggy Genie application and documentation)
 ```mermaid
 erDiagram
   users ||--o{ tokens : has
@@ -134,7 +132,6 @@ Restaurants (120) and dishes (3,000) are read-only, loaded from `data/*.json`.
 
 ## Security notes
 Passwords are hashed with scrypt and tokens are random. Tokens do not expire except on logout, there is no rate limiting, and `/api/eval/token` is public because the test contract requires it. External MCP clients are responsible for asking the user before `place_order`; the server cannot see their chat.
-=======
 
   users {
     int id
@@ -244,4 +241,4 @@ Business rules are enforced in backend code rather than relying only on LLM inst
 - Use a background worker or event system for order status updates.
 - Add SSE or WebSocket-based live order tracking.
 - Improve agent clarification and restaurant-switching behaviour.
->>>>>>> 488a6b5 (Update Twiggy Genie application and documentation)
+
