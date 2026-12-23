@@ -2,7 +2,7 @@
 
 Order food in plain language from Twiggy's web chat or any MCP client. Diet, allergy, budget and order-confirmation rules are enforced in code, not only in the prompt.
 
-**Live demo:** ADD_LIVE_URL_HERE
+**Live demo:** https://twiggy-genie-1z9q.onrender.com/
 
 *Free hosting note: The first request may take about a minute. Accounts created on the free deployment may be lost when the service restarts.*
 
