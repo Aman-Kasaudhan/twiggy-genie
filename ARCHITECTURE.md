@@ -105,7 +105,6 @@ erDiagram
   users ||--o{ cart : has
   users ||--o{ confirm : has
   users ||--o{ orders : places
-<<<<<<< HEAD
   users { int id  text email  text pw  json profile }
   tokens { text token  int uid }
   cart { int uid  text dish  int qty }
