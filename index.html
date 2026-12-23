@@ -1,0 +1,114 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1fb,#1a1129);--card:light-dark(#fff,#281b40);--ink:light-dark(#251a3d,#f3eefc);--line:light-dark(#cfc6e4,#534272);--hi:#ffc233;--err:light-dark(#b3261e,#ffb4ab)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:62rem;padding:1.5rem 1rem;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:2.2rem;margin:0}h2{margin:0 0 .5rem}
+.card{background:var(--card);border-radius:1rem;padding:1.25rem}
+#auth{max-width:30rem;margin:1.5rem auto}
+label{display:block;font-weight:600;margin-top:.8rem}
+input,select{width:100%;font:inherit;padding:.65rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:auto}
+button{font:inherit;font-weight:600;padding:.65rem 1rem;border:1px solid var(--line);border-radius:.5rem;background:none;color:var(--ink);cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#251a3d}
+.row{display:flex;gap:.5rem}.row>*{flex:1}
+#error{color:var(--err);min-height:1.5rem}
+#app{display:grid;grid-template-columns:1fr;gap:1rem;margin-top:1rem;align-items:start}@media(max-width:40rem){#app{grid-template-columns:1fr}}
+#log{height:55vh;overflow-y:auto}
+#log p{white-space:pre-wrap;padding:.6rem .8rem;border-radius:.8rem;background:var(--bg);width:fit-content;max-width:90%}
+#log p.me{margin-left:auto;background:var(--hi);color:#251a3d}
+#log small{display:block;opacity:.7;overflow-wrap:anywhere}
+#nav{margin:1rem 0;flex-wrap:wrap}
+#dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem}
+#dishes h3{margin:0}#dishes p{margin:.3rem 0}
+header{display:flex;gap:.75rem;align-items:center}header h1{margin-right:auto}
+#avatar{width:2.75rem;height:2.75rem;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);font-size:1.2rem}
+#menu{position:absolute;right:max(1rem,calc((100% - 62rem)/2 + 1rem));z-index:3;display:grid;gap:.5rem;min-width:11rem;border:1px solid var(--line)}
+#toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:4;background:var(--ink);color:var(--bg);padding:.75rem 1.25rem;border-radius:.6rem;max-width:90%}
+.hero{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:1rem;border:2px solid var(--hi)}
+.hero p{margin:0}
+#panel{position:absolute;right:max(1rem,calc((100% - 62rem)/2 + 1rem));z-index:2;width:min(24rem,calc(100% - 2rem));max-height:70vh;overflow:auto;border:1px solid var(--line)}
+.item{display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--line)}
+#confirm{margin:.5rem 0}
+</style>
+<header><h1>Twiggy Genie</h1>
+<button type="button" id="cartbtn" class="main" hidden aria-expanded="false" onclick="toggle()">🛒 Cart (0)</button>
+<button type="button" id="avatar" hidden aria-label="Account menu" aria-expanded="false" onclick="menu()">U</button></header>
+<div id="menu" class="card" hidden><strong id="who"></strong><button onclick="location.hash='profile';menu(false)">Profile</button><button onclick="logout()">Log out</button></div>
+<div id="toast" role="status" hidden></div>
+<nav id="nav" class="row" hidden><button onclick="location.hash='home'">Home</button><button onclick="location.hash='chat'">Chat</button></nav>
+<div id="panel" class="card" hidden><h2>Your cart</h2><div id="items"></div><div id="confirm"></div><div id="orders"></div></div>
+<form id="auth" class="card">
+<div class="row"><button type="button" id="tab-login" aria-pressed="true" onclick="mode('login')">Log in</button><button type="button" id="tab-signup" aria-pressed="false" onclick="mode('signup')">Sign up</button></div>
+<label for="email">Email</label><input id="email" type="email" required placeholder="Enter your email, e.g. priya@gmail.com">
+<label for="password">Password</label><input id="password" type="password" required minlength="8" placeholder="Enter at least 8 characters">
+<div id="extra" hidden>
+<label for="name">Name</label><input id="name" placeholder="Enter your name, e.g. Priya Sharma">
+<label for="diet">Diet</label><select id="diet"><option value="veg">Vegetarian<option value="jain">Jain<option value="eggetarian">Eggetarian<option value="nonveg">Non-vegetarian</select>
+<label for="city">City</label><select id="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
+<label for="allergens">Allergies (leave empty if none)</label><input id="allergens" placeholder="e.g. peanut, dairy, gluten">
+<label for="budget">Budget per order (₹)</label><input id="budget" type="number" min="50" placeholder="e.g. 500">
+<label for="address">Delivery address</label><input id="address" placeholder="Flat no., street, area">
+</div>
+<p id="error" role="alert"></p>
+<button id="go" class="main" style="width:100%">Log in</button>
+</form>
+<section id="home" hidden><div class="card hero"><div><h2>Confused what to order?</h2><p>Tell Genie your mood, budget or time and get suggestions.</p></div><button class="main" onclick="location.hash='chat'">Chat with Genie</button></div><h2>Dishes for you</h2><div id="dishes"></div></section>
+<section id="profile" class="card" hidden><h2>Your details</h2><div id="details"></div></section>
+<main id="app" hidden>
+<section class="card"><div id="log" aria-live="polite"><p>Tell me what you want to eat. For example: spicy veg food under ₹300 in 30 minutes.</p></div>
+<div class="row"><input id="msg" style="flex:5" aria-label="Your message" placeholder="Type your food order here"><button class="main" onclick="send()">Send</button><button onclick="speak()">Speak</button></div>
+<label><input type="checkbox" id="talk"> Read replies aloud</label></section>
+
+</main>
+<script>
+let token,kind='login';const $=i=>document.getElementById(i);
+function mode(k){kind=k;$('extra').hidden=k!=='signup';for(const m of['login','signup'])$('tab-'+m).setAttribute('aria-pressed',m===k);$('go').textContent=k==='login'?'Log in':'Create account';$('error').textContent=''}
+function add(t,cls,tag='p'){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;$('log').append(e);$('log').scrollTop=1e9}
+$('email').onblur=e=>e.target.value=e.target.value.replace(/\s/g,'').toLowerCase().replace(/@(gmial|gamil|gmai)\.com$/,'@gmail.com').replace(/\.con$/,'.com');
+$('auth').onsubmit=async ev=>{ev.preventDefault();$('error').textContent='';
+const profile={name:$('name').value.trim(),diet:$('diet').value,city:$('city').value,budget:+$('budget').value||500,address:$('address').value.trim(),allergens:$('allergens').value.split(',').filter(x=>x.trim())};
+try{const r=await(await fetch('/api/'+kind,{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value,profile})})).json();
+if(!r.token){$('error').textContent=/UNIQUE/.test(r.error)?'This email already has an account. Log in instead.':r.error.replace('unauthorized: ','');return}
+start(r.token)}catch{$('error').textContent='Cannot reach the server. Check that python app.py is running.'}};
+const PAGES={home:'home',chat:'app',profile:'profile'};
+function show(){if(!token)return;const page=PAGES[location.hash.slice(1)]?location.hash.slice(1):'home';
+for(const k in PAGES)$(PAGES[k]).hidden=k!==page;$('panel').hidden=true;$('cartbtn').setAttribute('aria-expanded',false);menu(false);loadHome()}
+async function loadHome(){const d=await call('/api/home');if(d.error)return logout();
+$('dishes').textContent='';$('details').textContent='';
+for(const x of d.dishes){const c=el('div','',$('dishes'),'card');el('h3',x.name,c);el('p',`₹${x.price}, delivery in ${x.eta_minutes} min`,c);
+el('p',`${x.restaurant}, ${x.cuisine}`,c);el('p',`Rating ${x.rating}, spice ${x.spice_level}/5, ${x.veg_type}, prep ${x.prep_minutes} min`,c);
+el('p',`Allergens: ${x.allergens.join(', ')||'none listed'}`,c);
+el('button','Add to cart',c,'main').onclick=async()=>{const r=await call('/api/cart/add',{dish_id:x.dish_id});toast(r.error||'Item added successfully');cart()}}
+const u=d.user,label=u.name||u.email||'User';$('avatar').textContent=label[0].toUpperCase();$('avatar').hidden=false;$('who').textContent=label;
+for(const [k,v] of [['Name',u.name||'Not added'],['Email',u.email],['City',u.city],['Diet',u.diet],['Allergies',u.allergens.join(', ')||'None'],['Budget','₹'+u.budget],['Address',u.address||'Not added']])el('p',`${k}: ${v}`,$('details'))}
+function start(t){token=t;sessionStorage.setItem('token',t);$('auth').hidden=true;$('nav').hidden=false;cart();show()}
+async function logout(){await call('/api/logout',{});sessionStorage.removeItem('token');location.href='/'}
+onhashchange=show;
+function el(tag,text,parent,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+async function call(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token},body:body&&JSON.stringify(body)});return r.json()}
+let timer;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2500)}
+function menu(open=$('menu').hidden){$('menu').hidden=!open;$('avatar').setAttribute('aria-expanded',open);if(open)$('panel').hidden=true}
+function toggle(){menu(false);const open=$('panel').hidden;$('panel').hidden=!open;$('cartbtn').setAttribute('aria-expanded',open);cart()}
+async function cart(){const c=await call('/api/cart');
+$('cartbtn').hidden=false;$('cartbtn').textContent=`🛒 Cart (${c.items.reduce((n,i)=>n+i.qty,0)})`;
+$('items').textContent='';$('orders').textContent='';
+for(const i of c.items){const row=el('div','',$('items'),'item');el('span',`${i.qty} × ${i.name}, ₹${i.price*i.qty}`,row);el('button','Delete',row).onclick=async()=>{await call('/api/cart/remove',{dish_id:i.dish_id});$('confirm').textContent='';cart()}}
+if(!c.items.length)el('p','Your cart is empty. Ask Genie for food to add some.',$('items'));
+else{el('p',`Total ₹${c.total}, about ${c.eta_minutes} min`,$('items'));el('button','Order all items',$('items'),'main').onclick=()=>preview(false)}
+for(const o of c.orders)el('p',`Order ${o.order_id}: ${o.status}, ETA ${o.eta_minutes} min`,$('orders'))}
+async function preview(approve){const p=await call('/api/order/preview',{approve}),box=$('confirm');box.textContent='';
+if(p.error)return el('p',p.error,box);
+if(!p.confirmation_id){el('p',`Total ₹${p.cart.total} is above ₹2000. Do you want to continue?`,box);el('button','Yes, continue',box,'main').onclick=()=>preview(true);return}
+el('p',`Place this order for ₹${p.cart.total}? Arrives in about ${p.cart.eta_minutes} min.`,box);
+el('button','Confirm order',box,'main').onclick=async()=>{const o=await call('/api/order/place',{confirmation_id:p.confirmation_id});box.textContent='';
+const text=o.error||`Order placed. Order ID: ${o.order_id}. Estimated delivery: ${o.eta_minutes} minutes.`;el('p',text,box);add(text);cart()}}
+async function send(){const message=$('msg').value.trim();if(!message)return;$('msg').value='';add(message,'me');
+const r=await fetch('/api/chat',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify({message})});
+const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;const lines=buf.split('\n');buf=lines.pop();
+for(const l of lines){const e=JSON.parse(l);if(e.type==='tool')add(`${e.name} ${JSON.stringify(e.args)}`,'','small');else{add(e.text);if($('talk').checked)speechSynthesis.speak(new SpeechSynthesisUtterance(e.text))}cart()}}}
+function speak(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return add('Voice input is not supported in this browser.');const s=new S;s.lang='en-IN';s.onresult=e=>{$('msg').value=e.results[0][0].transcript;send()};s.start()}
+$('msg').onkeydown=e=>{if(e.key==='Enter')send()};setInterval(()=>token&&cart(),5000);
+if(sessionStorage.getItem('token'))start(sessionStorage.getItem('token'));
+</script>
